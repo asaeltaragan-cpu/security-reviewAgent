@@ -3,18 +3,22 @@
   "schema_version": 1,
   "assets": {
     "training-web": {
-      "status": "active",
+      "status": "draft",
       "description": "Pilot web application (staging first)",
       "approved_by": "REPLACE: security owner",
       "environments": {
         "staging": {
           "origin": "https://staging.training-web.example",
-          "paths": ["/", "/login"],
+          "paths": [
+            "/",
+            "/login"
+          ],
           "deployment_id": "REPLACE: deployment id from CI",
           "repository": "REPLACE: owner/repo",
           "remediation_owner": "REPLACE: application team"
         }
-      }
+      },
+      "_comment": "Draft: placeholder values. Set status to active only after the security owner fills every REPLACE value."
     }
   }
 }

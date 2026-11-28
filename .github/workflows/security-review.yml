@@ -1,0 +1,82 @@
+# Security review. Pull requests run offline checks only.
+# The web check runs only on manual dispatch and waits for approval of the "staging" environment.
+name: security-review
+
+on:
+  pull_request:
+    paths:
+      - "security/**"
+      - ".claude/**"
+      - ".github/workflows/security-review.yml"
+  workflow_dispatch:
+    inputs:
+      asset_id:
+        description: "Registered asset ID"
+        required: true
+        type: string
+      environment:
+        description: "Registered environment"
+        required: true
+        type: string
+        default: staging
+      deployment_id:
+        description: "Deployment ID from CI (must match the registry)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  offline-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Unit tests
+        run: python3 -m unittest discover -s security/tests -v
+      - name: Registry and request validation
+        run: python3 security/scripts/validate_registry.py
+
+  web-check:
+    if: github.event_name == 'workflow_dispatch'
+    needs: offline-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: staging
+    env:
+      ASSET_ID: ${{ inputs.asset_id }}
+      ENV_NAME: ${{ inputs.environment }}
+      DEPLOYMENT_ID: ${{ inputs.deployment_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Web configuration check
+        run: |
+          mkdir -p reports
+          if [ -n "$DEPLOYMENT_ID" ]; then DEP_ARG="--deployment-id $DEPLOYMENT_ID"; else DEP_ARG=""; fi
+          python3 security/scripts/web_check.py \
+            --registry security/registry/asset-registry.json \
+            --profile security/profiles/web-baseline.json \
+            --asset "$ASSET_ID" --env "$ENV_NAME" $DEP_ARG \
+            --deadline-seconds 240 \
+            --out-json reports/web.json --out-md reports/web.md
+      - name: Pre-launch gate
+        run: python3 security/scripts/gate.py reports/web.json | tee reports/verdict.txt
+      - name: Publish report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-report-${{ inputs.asset_id }}-${{ inputs.environment }}-${{ github.run_id }}
+          path: reports/
+          retention-days: 14
