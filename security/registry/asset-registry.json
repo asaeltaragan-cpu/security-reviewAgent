@@ -1,5 +1,22 @@
 {
   "_comment": "Approved assets. Security owner adds entries here through a reviewed PR. Every audit target comes from this file. No assets are registered yet.",
   "schema_version": 1,
-  "assets": {}
+  "assets": {
+    "sweetautomation": {
+      "status": "active",
+      "description": "Sweet Automation public website",
+      "approved_by": "asaeltaragan-cpu (security owner; ownership attested in chat on 2026-11-28, no challenge file)",
+      "environments": {
+        "production": {
+          "origin": "https://sweetautomation.app",
+          "paths": [
+            "/"
+          ],
+          "deployment_id": "unversioned-live-site",
+          "repository": "not-registered",
+          "remediation_owner": "asaeltaragan-cpu"
+        }
+      }
+    }
+  }
 }
