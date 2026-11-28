@@ -1,0 +1,7 @@
+# Only the security owner approves changes to the asset registry and check profiles.
+# Replace the placeholder with the real security owner team or user before enabling this.
+/security/registry/     @asaeltaragan-cpu
+/security/profiles/     @asaeltaragan-cpu
+/security/scripts/      @asaeltaragan-cpu
+/.claude/skills/owasp-security-audit/  @asaeltaragan-cpu
+.github/CODEOWNERS      @asaeltaragan-cpu

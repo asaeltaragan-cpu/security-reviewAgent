@@ -1,0 +1,17 @@
+{
+  "asset_id": "alma-israel",
+  "environment": "production",
+  "origin": "https://alma-israel.co.il",
+  "paths": [
+    "/"
+  ],
+  "deployment_id": null,
+  "requester": "asaeltaragan-cpu (security owner)",
+  "description": "Alma Israel public website. Configuration review: TLS and security headers.",
+  "challenge_token": "cdjhm2tWuVkX5osVhmLcr_8FJ-34agW7",
+  "challenge_path": "/.well-known/security-review/cdjhm2tWuVkX5osVhmLcr_8FJ-34agW7.txt",
+  "status": "pending_verification",
+  "submitted_at": "2026-11-28T19:47:27.430734+00:00",
+  "verified_at": null,
+  "approval": "pending_security_owner"
+}
