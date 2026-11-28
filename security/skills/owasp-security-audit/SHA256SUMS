@@ -1,0 +1,15 @@
+ece788e95c4cc739b1376df00c5a7911aedf81278dd8d30061ca3beb9f4f916b  ./LICENSE
+783c9258f3e82acd82b46022da6946a71bcea680abe140cc3af1b8a04f79eb0b  ./NOTICE.md
+5bb988dd11583acfc87227af93e16c86518fdb792f0bad5f567af801b5b293d1  ./SKILL.md
+71acec0fc8c24b35376047c28d51d8765a4c59cef685ee8594b7a7247038aa80  ./references/A01-broken-access-control.md
+333df0588038f41da2068efe53e857a774d8af7d796ddac174bdeb4596f28d32  ./references/A02-security-misconfiguration.md
+f5f9eaf122ef390d3b072a2b6e53dd3578feab09089d025fff0517da944a3f50  ./references/A03-software-supply-chain-failures.md
+a304092d78d3c9d084adc0262e42950ce2fd3bcf80b539dbacf77240fc83155e  ./references/A04-cryptographic-failures.md
+7974d87deb9b6718c023eb3282f5ea30d01db3b7cc8bd919a63799e4d3b11833  ./references/A05-injection.md
+bd1a66cfd74dcd20ca7ed6a0e2929771ae2f18b5012e1f50f763e61a76dd3bc4  ./references/A06-insecure-design.md
+08aad0387c72d6f8a4fe01a771f7a88a70d6662af1c08ba4d86d923ee556bb55  ./references/A07-authentication-failures.md
+a7b29ace2562c79b4da31bb61966171167d3fccd37365d8ca74dabc52cf8891e  ./references/A08-software-or-data-integrity-failures.md
+41bc7d816655fdea7f2d535431ba0f49abe342b37658e6949c55292135ad40d0  ./references/A09-security-logging-and-alerting-failures.md
+1eb6ce59ca3e8c70ad4d97604cf63811d264c1e602e33c2f2d49db15d120da16  ./references/A10-mishandling-of-exceptional-conditions.md
+dae5db7dd1a25a9a2e002bbb909a43788217c509f8b5b98cc28c07c6813203ed  ./references/report-format.md
+906318f47eaa042da07dc3d65b788cd9c1585f8020d486d1ddddbd826e5b765c  ./references/runtime-checks.md

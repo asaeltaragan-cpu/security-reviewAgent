@@ -3,4 +3,5 @@
 /security/registry/     @REPLACE-security-owner
 /security/profiles/     @REPLACE-security-owner
 /security/scripts/      @REPLACE-security-owner
+/security/skills/       @REPLACE-security-owner
 .github/CODEOWNERS      @REPLACE-security-owner
