@@ -28,9 +28,13 @@ import uuid
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
-WORKFLOW_VERSION = "0.1.0"
+sys.path.insert(0, __import__("os").path.dirname(__file__))
+import analyze  # noqa: E402
+
+WORKFLOW_VERSION = "0.2.0"
 USER_AGENT = "security-review-web-check/0.1"
-REQUIRED_CHECKS = ["web.tls", "web.http_response", "web.security_headers", "web.server_header"]
+ANALYSIS_CHECKS = ["web.header_quality", "web.cookies", "web.cors"]
+REQUIRED_CHECKS = ["web.tls", "web.http_response", "web.security_headers", "web.server_header"] + ANALYSIS_CHECKS
 SEVERITY_BY_HEADER = {
     "strict-transport-security": "medium",
     "content-security-policy": "medium",
@@ -150,7 +154,8 @@ def fetch_headers(parts, path, timeout, ca_file):
         conn.request("GET", path, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
         resp = conn.getresponse()
         headers = {k.lower(): v for k, v in resp.getheaders()}
-        return resp.status, headers
+        cookies = resp.msg.get_all("Set-Cookie") or []
+        return resp.status, headers, cookies
     finally:
         conn.close()
 
@@ -219,13 +224,13 @@ def run(args):
     for path in paths:
         location_label = f"GET {path}"
         if time.monotonic() > deadline:
-            for c in ("web.http_response", "web.security_headers", "web.server_header"):
+            for c in ("web.http_response", "web.security_headers", "web.server_header", *ANALYSIS_CHECKS):
                 checks[c]["status"] = "failed"
                 checks[c]["reason"] = "run deadline reached before this path was requested"
             incomplete_http.append(path)
             continue
         try:
-            status, headers = fetch_headers(parts, path, timeout, args.ca_file)
+            status, headers, cookies = fetch_headers(parts, path, timeout, args.ca_file)
         except (OSError, http.client.HTTPException) as exc:
             incomplete_http.append(f"{path} ({type(exc).__name__})")
             incomplete_headers.append(path)
@@ -234,7 +239,8 @@ def run(args):
         ev_id = stable_id("E", "http", args.asset, args.env, path, status)
         present = sorted(headers.keys())
         evidence.append({"evidence_id": ev_id, "kind": "http-response", "path": path,
-                         "status": status, "header_names": present})
+                         "status": status, "header_names": present,
+                         "cookie_names": analyze.cookie_names(cookies)})
         checks["web.http_response"]["evidence_ids"].append(ev_id)
         checks["web.http_response"]["coverage"].append(path)
 
@@ -281,6 +287,13 @@ def run(args):
                         True)
         checks["web.server_header"]["coverage"].append(path)
 
+        for item in analyze.analyze_response(headers, cookies, profile, parts.scheme == "https"):
+            where = f"{location_label} {item['suffix']}" if item["suffix"] else location_label
+            add_finding(item["check_id"], item["rule"], where, item["severity"], item["confidence"],
+                        item["title"], ev_id, item["fix"], item["verify"], item["human"])
+        for name in ANALYSIS_CHECKS:
+            checks[name]["coverage"].append(path)
+
     if incomplete_http:
         checks["web.http_response"]["status"] = "failed"
         checks["web.http_response"]["reason"] = "no response for: " + ", ".join(incomplete_http)
@@ -290,6 +303,14 @@ def run(args):
         if incomplete_headers:
             reasons.append("headers not evaluated for: " + ", ".join(incomplete_headers))
         checks["web.security_headers"]["reason"] = "; ".join(dict.fromkeys(reasons))
+    for name in ANALYSIS_CHECKS:
+        if incomplete_headers or checks[name]["status"] == "failed":
+            checks[name]["status"] = "failed"
+            checks[name]["reason"] = checks[name]["reason"] or (
+                "responses not evaluated for: " + ", ".join(incomplete_headers or paths))
+        elif not checks[name]["coverage"]:
+            checks[name]["status"] = "failed"
+            checks[name]["reason"] = "no path produced a response"
     if checks["web.server_header"]["coverage"] == [] and checks["web.server_header"]["status"] == "passed":
         checks["web.server_header"]["status"] = "failed"
         checks["web.server_header"]["reason"] = "no path produced a response"

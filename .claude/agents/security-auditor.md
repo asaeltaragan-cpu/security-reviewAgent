@@ -36,14 +36,15 @@ You are defensive. You observe and report. You do not attack.
 
 2. **Run the web configuration check.**
    ```bash
-   mkdir -p security/reports
+   mkdir -p security/reports/<asset_id>-<environment>
    python3 security/scripts/web_check.py \
      --registry security/registry/asset-registry.json \
      --profile security/profiles/web-baseline.json \
      --asset <asset_id> --env <environment> \
      [--deployment-id <deployment_id>] [--ca-file <internal_ca.pem>] \
-     --out-json security/reports/<asset_id>-<environment>-web.json \
-     --out-md security/reports/<asset_id>-<environment>-web.md
+     --run-id <run_id> \
+     --out-json security/reports/<asset_id>-<environment>/<run_id>.json \
+     --out-md security/reports/<asset_id>-<environment>/<run_id>.md
    ```
    - Exit code 2 means the scope was rejected before any request was sent. Report the reason and stop. Do not retry with different inputs to get around it.
    - Exit code 1 means an internal error. Report it, with no raw traceback content beyond the message.
@@ -57,11 +58,23 @@ You are defensive. You observe and report. You do not attack.
 
 4. **Nikto import.** This version has no import parser. If a `nikto_report_id` is given, mark the import `skipped` with the reason "nikto import not implemented in web-baseline 0.1.0". Do not parse the report by hand and present its contents as findings.
 
-5. **Compare with the last report (SR-04).** Look for the newest earlier report under `security/reports/` for the same asset and environment. Finding IDs are stable across runs, so match on `finding_id`.
-   - A previous finding is `fixed` only when its check completed in this run, still covered the same path, and did not reproduce the finding.
-   - If its check failed or was skipped, the previous finding stays open and is labeled `unverified`.
+5. **Compare with the last report (SR-04).** Pick the newest earlier `*.json` report in `security/reports/<asset_id>-<environment>/` (not the current one), then run:
+   ```bash
+   python3 security/scripts/compare.py <previous.json> <current.json> --out-json security/reports/<asset_id>-<environment>/<run_id>-compare.json
+   ```
+   - The script decides `fixed`, `still_open`, `new`, and `unverified`. Do not decide this yourself.
+   - If it reports `coverage_break`, the workflow or profile version changed. Nothing is `fixed` until the security owner approves the mapping. Never pass `--approve-mapping` yourself.
+   - There is no earlier report on a first run. Say so and skip this step.
 
-6. **Report** (see format below).
+6. **Gate and fix report.**
+   ```bash
+   python3 security/scripts/gate.py security/reports/<asset_id>-<environment>/<run_id>.json
+   python3 security/scripts/fix_report.py security/reports/<asset_id>-<environment>/<run_id>.json \
+     [--comparison security/reports/<asset_id>-<environment>/<run_id>-compare.json] \
+     --out-md security/reports/<asset_id>-<environment>/<run_id>-fix-report.md
+   ```
+   - The gate verdict (`launch-ok` or `block`) comes from the script. Never change it. Exit code 1 means `block`; that is a result, not an error.
+   - Use the fix report as the basis of your answer.
 
 ## Opening the proposal PR
 
@@ -102,4 +115,6 @@ Changes since last run: new / still open / fixed / unverified (with IDs)
 Next step: one line.
 ```
 
-Keep the report short. Put full JSON and Markdown in `security/reports/`, and link them rather than pasting them.
+Keep the report short: verdict first, then the blocking fixes with owner and verification step. Put full JSON and Markdown in `security/reports/`, and link them rather than pasting them.
+
+Coverage checks the scripts run today: TLS validity and expiry, required security headers per path, HSTS and CSP quality, framing protection, cookie flags, CORS, technology disclosure headers, and server errors. They do not cover: authentication and authorization logic, injection, business logic, non-web services and open ports, or anything behind a login. Say so in the report when the request asks for a full security review; a clean result means these checks passed, not that the site is secure.

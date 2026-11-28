@@ -70,6 +70,13 @@ jobs:
             --asset "$ASSET_ID" --env "$ENV_NAME" $DEP_ARG \
             --deadline-seconds 240 \
             --out-json reports/web.json --out-md reports/web.md
+      - name: Fix report
+        if: always()
+        run: |
+          if [ -f reports/web.json ]; then
+            python3 security/scripts/fix_report.py reports/web.json --out-md reports/fix-report.md
+            cat reports/fix-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Pre-launch gate
         run: python3 security/scripts/gate.py reports/web.json | tee reports/verdict.txt
       - name: Publish report

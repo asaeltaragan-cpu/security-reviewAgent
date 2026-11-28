@@ -9,6 +9,10 @@ Files for the `security-auditor` agent (`.claude/agents/security-auditor.md`). T
 | `registry/asset-registry.json` | Approved assets, environments, origins, paths, deployment IDs | Security |
 | `profiles/web-baseline.json` | Check rules: required headers, TLS minimum days, timeouts | Security (versioned) |
 | `scripts/web_check.py` | Web configuration check. Standard library only. | Platform |
+| `scripts/analyze.py` | Passive response analysis: HSTS and CSP quality, cookies, CORS, disclosure headers. | Platform |
+| `scripts/compare.py` | Compares two runs: new, still open, fixed, unverified (SR-04). | Platform |
+| `scripts/gate.py` | Pre-launch verdict: launch-ok or block. | Platform |
+| `scripts/fix_report.py` | Prioritised pre-launch fix report. | Platform |
 | `scripts/register_asset.py` | Registration requests: validation and ownership check. | Platform |
 | `requests/` | Submitted registration requests. A request grants no access. | Requesters |
 | `../.github/CODEOWNERS` | Only the security owner approves registry and profile changes. | Security |
@@ -44,6 +48,16 @@ Use `--ca-file` only for an approved internal CA. Certificate verification is ne
 5. The security owner reviews the request and adds the approved entry to `asset-registry.json` with `status: active`. CODEOWNERS requires their approval for the change.
 
 A verified request is not an approval. Until step 5 is merged, the auditor refuses the asset.
+
+## Pre-launch flow
+
+1. Run `web_check.py` against the deployed staging build. Save the report as `security/reports/<asset_id>-<environment>/<run_id>.json`.
+2. `gate.py <report>` returns `launch-ok` (exit 0) or `block` (exit 1). Any medium or high finding, or any check that did not complete, blocks.
+3. `fix_report.py <report>` writes the fix plan: blocking fixes first, each with owner, fix, and verification step.
+4. After the team fixes the issues, deploy and run again. `compare.py <previous> <current>` marks a finding `fixed` only when a comparable check completed and covered the same location.
+5. A change in the workflow or profile version is a coverage break. Nothing is marked fixed until the security owner approves the mapping.
+
+What the checks cover today: TLS validity and expiry, required headers per path, HSTS and CSP quality, framing protection, cookie flags, CORS, technology disclosure headers, server errors. They do not cover authentication or authorization logic, injection, business logic, non-web services and open ports, or anything behind a login. A clean result means these checks passed, not that the site is secure.
 
 ## Guarantees the script enforces
 
