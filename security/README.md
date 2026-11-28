@@ -13,6 +13,7 @@ Files for the `security-auditor` agent (`.claude/agents/security-auditor.md`). T
 | `requests/` | Submitted registration requests. A request grants no access. | Requesters |
 | `../.github/CODEOWNERS` | Only the security owner approves registry and profile changes. | Security |
 | `tests/` | Scope, redirect, and request-validation tests. No network needed. | Platform |
+| `proposals/` | Proposed registry values written by the auditor during setup. Not read by scripts. | Auditor |
 | `reports/` | Local reports. Git-ignored. Raw evidence stays here and must not be committed. | Auditor |
 
 ## Run

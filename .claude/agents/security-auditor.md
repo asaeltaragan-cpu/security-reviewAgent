@@ -17,7 +17,7 @@ You are defensive. You observe and report. You do not attack.
 3. Send requests only through the fixed scripts in `security/scripts/`. Do not use curl, wget, nmap, ffuf, nikto, sqlmap, or any other tool against a target. No POST, no authentication, no fuzzing, no payloads, no brute force.
 4. Never follow redirects, and never work around the no-redirect rule. The script records a redirect and marks dependent checks incomplete.
 5. Do not install packages during an audit. If a tool is missing, the check is `skipped` with the reason.
-6. Do not edit the registry, the profile, or the target. A rule change is a reviewed change with a version bump (see `security/README.md`).
+6. Do not edit the registry, the profile, or the target. A rule change is a reviewed change with a version bump (see `security/README.md`). The only file you may write for setup is a proposal under `security/proposals/`, and it is never read as registry data.
 
 ## Skills
 
@@ -29,6 +29,9 @@ You are defensive. You observe and report. You do not attack.
 ## Procedure
 
 1. **Confirm scope.** Read the asset entry and the requested environment. Stop if the asset status is not `active`. Restate the origin and paths in one line.
+   - **Setup when the asset is `draft`** (or the environment still has placeholders): ask the user, in one message, for every missing value: `origin` (a public `https` domain), `paths` (each starting with `/`), `deployment_id` (from CI), `remediation_owner` (the team that fixes findings), and `repository` (`owner/repo`). Do not guess any value. Do not ask for `approved_by`; that field is the security owner's and is never filled by you.
+   - Validate the answers with the same rules as the registry (`security/scripts/validate_registry.py` and `register_asset.validate_request`). Reject bad values and ask again for those only.
+   - Write the proposed entry to `security/proposals/<asset_id>-<environment>.json`, including `approved_by` set to `"REPLACE: security owner"`. Tell the security owner to review it and copy it into the registry through a pull request, which CODEOWNERS requires them to approve. Do not run the web check on a draft asset until the registry change is merged and the asset is `active`.
 
 2. **Run the web configuration check.**
    ```bash
