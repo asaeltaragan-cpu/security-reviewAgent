@@ -1,0 +1,10 @@
+{
+  "_comment": "Example request. Copy, fill in, rename to <asset_id>-<environment>.json. Submitting grants no access; the security owner must approve the registry entry.",
+  "asset_id": "billing-portal",
+  "environment": "staging",
+  "origin": "https://staging.billing.example.com",
+  "paths": ["/", "/login"],
+  "deployment_id": "from CI, optional",
+  "requester": "team or person responsible for the site",
+  "description": "What this service is and why it needs a review"
+}

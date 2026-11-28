@@ -1,0 +1,6 @@
+# Only the security owner approves changes to the asset registry and check profiles.
+# Replace the placeholder with the real security owner team or user before enabling this.
+/security/registry/     @REPLACE-security-owner
+/security/profiles/     @REPLACE-security-owner
+/security/scripts/      @REPLACE-security-owner
+.github/CODEOWNERS      @REPLACE-security-owner

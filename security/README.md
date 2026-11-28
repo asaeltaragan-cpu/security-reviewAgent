@@ -9,7 +9,10 @@ Files for the `security-auditor` agent (`.claude/agents/security-auditor.md`). T
 | `registry/asset-registry.json` | Approved assets, environments, origins, paths, deployment IDs | Security |
 | `profiles/web-baseline.json` | Check rules: required headers, TLS minimum days, timeouts | Security (versioned) |
 | `scripts/web_check.py` | Web configuration check. Standard library only. | Platform |
-| `tests/test_scope.py` | Scope and redirect rules. No network needed. | Platform |
+| `scripts/register_asset.py` | Registration requests: validation and ownership check. | Platform |
+| `requests/` | Submitted registration requests. A request grants no access. | Requesters |
+| `../.github/CODEOWNERS` | Only the security owner approves registry and profile changes. | Security |
+| `tests/` | Scope, redirect, and request-validation tests. No network needed. | Platform |
 | `reports/` | Local reports. Git-ignored. Raw evidence stays here and must not be committed. | Auditor |
 
 ## Run
@@ -30,6 +33,16 @@ python3 security/scripts/web_check.py \
 Exit codes: `0` report written (check its `outcome`), `2` rejected before any request, `1` internal error.
 
 Use `--ca-file` only for an approved internal CA. Certificate verification is never disabled.
+
+## Register a new asset (any tester)
+
+1. Copy `security/requests/EXAMPLE.json` to `security/requests/<asset_id>-<environment>.json` and fill it in. Only `https` origins that are public domain names are accepted.
+2. `python3 security/scripts/register_asset.py submit --request security/requests/<asset_id>-<environment>.json`. This prints the challenge path.
+3. Publish the token printed by `submit` as the body of that path on the site. It must be served with no redirect.
+4. `python3 security/scripts/register_asset.py verify --request <same file>`. This proves ownership of the origin.
+5. The security owner reviews the request and adds the approved entry to `asset-registry.json` with `status: active`. CODEOWNERS requires their approval for the change.
+
+A verified request is not an approval. Until step 5 is merged, the auditor refuses the asset.
 
 ## Guarantees the script enforces
 
