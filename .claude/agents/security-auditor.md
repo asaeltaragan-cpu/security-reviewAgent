@@ -1,6 +1,6 @@
 ---
 name: security-auditor
-description: Defensive security auditor for the approved websites and services listed in security/registry/asset-registry.json. Use when asked to audit, check, re-verify after a fix, or explain findings for a registered asset and environment (for example "audit training-web staging"). Runs only the fixed checks in security/scripts and refuses any target that is not in the registry.
+description: Defensive security auditor for the approved websites and services listed in security/registry/asset-registry.json. Use when asked to audit, check, re-verify after a fix, or explain findings for a registered asset and environment (for example "audit <asset_id> staging"). Runs only the fixed checks in security/scripts and refuses any target that is not in the registry.
 tools: Read, Grep, Glob, Bash, Write, mcp__github__create_branch, mcp__github__push_files, mcp__github__create_pull_request
 ---
 

@@ -26,9 +26,9 @@ python3 -m unittest discover -s security/tests -v
 python3 security/scripts/web_check.py \
   --registry security/registry/asset-registry.json \
   --profile security/profiles/web-baseline.json \
-  --asset training-web --env staging \
-  --out-json security/reports/training-web-staging-web.json \
-  --out-md security/reports/training-web-staging-web.md
+  --asset <asset_id> --env <environment> \
+  --out-json security/reports/<asset_id>-<environment>-web.json \
+  --out-md security/reports/<asset_id>-<environment>-web.md
 ```
 
 Exit codes: `0` report written (check its `outcome`), `2` rejected before any request, `1` internal error.
@@ -59,7 +59,7 @@ When an asset is `draft`, the auditor asks for the missing values, writes `secur
 
 ## Before the first real run (open items)
 
-1. Replace every `REPLACE:` value in the registry. The current `training-web` entry is a placeholder.
+1. Register the sites and services you want to check, using the registration flow above or a reviewed PR to `asset-registry.json`. The registry is empty now.
 2. Confirm the required headers and the TLS minimum in the profile with the security owner.
 3. Add `security/reports/` to `.gitignore` (done in this change).
 4. Rehearse using `docs/PRACTICE.md`, steps 2 and 3: remove one header on staging, confirm the finding, restore it, confirm it closes.

@@ -11,11 +11,11 @@ import web_check  # noqa: E402
 
 REGISTRY = {
     "assets": {
-        "training-web": {
+        "example-web": {
             "status": "active",
             "environments": {
                 "staging": {
-                    "origin": "https://staging.training-web.example",
+                    "origin": "https://staging.example-web.test",
                     "paths": ["/", "/login"],
                     "deployment_id": "dep-1",
                 }
@@ -27,14 +27,14 @@ REGISTRY = {
 PROFILE = {"allow_http": False}
 
 
-def scope(registry=REGISTRY, profile=PROFILE, asset="training-web", env="staging", deployment=None):
+def scope(registry=REGISTRY, profile=PROFILE, asset="example-web", env="staging", deployment=None):
     return web_check.validate_scope(registry, profile, asset, env, deployment)
 
 
 class ScopeTests(unittest.TestCase):
     def test_valid_asset_is_accepted(self):
         origin, parts, paths, _ = scope()
-        self.assertEqual(origin, "https://staging.training-web.example")
+        self.assertEqual(origin, "https://staging.example-web.test")
         self.assertEqual(paths, ["/", "/login"])
 
     def test_unknown_asset_rejected(self):
@@ -58,36 +58,36 @@ class ScopeTests(unittest.TestCase):
 
     def test_http_origin_rejected_when_profile_requires_https(self):
         reg = copy.deepcopy(REGISTRY)
-        reg["assets"]["training-web"]["environments"]["staging"]["origin"] = "http://staging.training-web.example"
+        reg["assets"]["example-web"]["environments"]["staging"]["origin"] = "http://staging.example-web.test"
         with self.assertRaises(web_check.RejectError):
             scope(registry=reg)
 
     def test_origin_with_path_or_credentials_rejected(self):
         for origin in ("https://host.example/extra", "https://user:pw@host.example", "https://host.example?x=1"):
             reg = copy.deepcopy(REGISTRY)
-            reg["assets"]["training-web"]["environments"]["staging"]["origin"] = origin
+            reg["assets"]["example-web"]["environments"]["staging"]["origin"] = origin
             with self.subTest(origin=origin), self.assertRaises(web_check.RejectError):
                 scope(registry=reg)
 
     def test_malformed_paths_rejected(self):
         for bad in ("//evil.example.org", "https://evil.example.org/", "/a b", "\\x", "login"):
             reg = copy.deepcopy(REGISTRY)
-            reg["assets"]["training-web"]["environments"]["staging"]["paths"] = [bad]
+            reg["assets"]["example-web"]["environments"]["staging"]["paths"] = [bad]
             with self.subTest(path=bad), self.assertRaises(web_check.RejectError):
                 scope(registry=reg)
 
 
 class RedirectClassificationTests(unittest.TestCase):
     def setUp(self):
-        self.parts = urlsplit("https://staging.training-web.example")
-        self.origin = "https://staging.training-web.example"
+        self.parts = urlsplit("https://staging.example-web.test")
+        self.origin = "https://staging.example-web.test"
 
     def test_relative_redirect_is_in_scope(self):
         _, in_scope = web_check.location_scope("/home", self.origin, self.parts)
         self.assertTrue(in_scope)
 
     def test_same_origin_absolute_redirect_is_in_scope(self):
-        _, in_scope = web_check.location_scope("https://staging.training-web.example/x", self.origin, self.parts)
+        _, in_scope = web_check.location_scope("https://staging.example-web.test/x", self.origin, self.parts)
         self.assertTrue(in_scope)
 
     def test_other_host_redirect_is_out_of_scope(self):
@@ -99,7 +99,7 @@ class RedirectClassificationTests(unittest.TestCase):
         self.assertFalse(in_scope)
 
     def test_downgrade_to_http_is_out_of_scope(self):
-        _, in_scope = web_check.location_scope("http://staging.training-web.example/", self.origin, self.parts)
+        _, in_scope = web_check.location_scope("http://staging.example-web.test/", self.origin, self.parts)
         self.assertFalse(in_scope)
 
 
