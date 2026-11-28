@@ -1,0 +1,4 @@
+
+# Security auditor reports (raw evidence, never commit)
+security/reports/
+__pycache__/

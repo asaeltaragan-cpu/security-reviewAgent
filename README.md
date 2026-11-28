@@ -11,6 +11,10 @@ Security Review is a CI workflow that checks approved websites and services for 
 3. [Practice and rollout](docs/PRACTICE.md) guides the manual rehearsal, acceptance tests, incident response, and rollout.
 4. [System instructions](docs/SYSTEM-INSTRUCTIONS.md) is the paste-ready prompt for the optional model call.
 
+## Security auditor agent
+
+`.claude/agents/security-auditor.md` is a Claude Code subagent that audits assets listed in `security/registry/asset-registry.json`. It runs the fixed checks in `security/scripts/` and cannot target anything outside the registry. Setup, run commands, and open items are in [security/README.md](security/README.md).
+
 ## Pilot
 
 [ASSUMPTION] Start with one Python service in staging, using a manual CI trigger. The application team owns fixes, and the security team owns asset approval, review policy, and exception decisions. The security on-call receives workflow failures. A review can operate entirely on local evidence. Cloud model review requires organizational approval to send the approved, redacted fields.

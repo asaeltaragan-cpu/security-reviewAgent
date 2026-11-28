@@ -1,0 +1,25 @@
+{
+  "_comment": "Check profile for web configuration checks (SPEC SR-03). Changing a rule is a reviewed change: bump the version.",
+  "profile_id": "web-baseline",
+  "version": "0.1.0",
+  "allow_http": false,
+  "tls": {
+    "min_days_remaining": 14
+  },
+  "required_headers": {
+    "default": [
+      "strict-transport-security",
+      "content-security-policy",
+      "x-content-type-options",
+      "referrer-policy"
+    ],
+    "by_path": {}
+  },
+  "timeouts_seconds": {
+    "connect": 5,
+    "read": 10
+  },
+  "advisory_snapshot": {
+    "max_age_days": 14
+  }
+}

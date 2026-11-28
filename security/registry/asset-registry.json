@@ -1,0 +1,20 @@
+{
+  "_comment": "Approved assets. Security owns this file. Every audit target comes from here; nothing else is scanned. Placeholder values must be replaced before the first run.",
+  "schema_version": 1,
+  "assets": {
+    "training-web": {
+      "status": "active",
+      "description": "Pilot web application (staging first)",
+      "approved_by": "REPLACE: security owner",
+      "environments": {
+        "staging": {
+          "origin": "https://staging.training-web.example",
+          "paths": ["/", "/login"],
+          "deployment_id": "REPLACE: deployment id from CI",
+          "repository": "REPLACE: owner/repo",
+          "remediation_owner": "REPLACE: application team"
+        }
+      }
+    }
+  }
+}
