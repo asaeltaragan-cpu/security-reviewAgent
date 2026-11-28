@@ -53,6 +53,10 @@ A verified request is not an approval. Until step 5 is merged, the auditor refus
 - A certificate that fails verification is a `high` finding. The request is not retried without verification.
 - A missing or failed required check makes the report `partial`.
 
+## Draft asset setup
+
+When an asset is `draft`, the auditor asks for the missing values, writes `security/proposals/<asset>-<env>.json`, and opens a draft PR that contains only that file. The security owner reviews it, copies the approved values into `asset-registry.json` in a separate PR, sets `approved_by`, and sets `status` to `active`. The auditor never merges or approves.
+
 ## Before the first real run (open items)
 
 1. Replace every `REPLACE:` value in the registry. The current `training-web` entry is a placeholder.
